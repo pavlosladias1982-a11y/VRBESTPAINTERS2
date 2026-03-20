@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>VR Έκθεση Κλασικών Αριστουργημάτων</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#12060c;font-family:Arial,Helvetica,sans-serif}
+#overlay{position:fixed;inset:0;pointer-events:none;z-index:10}
+.panel{position:absolute;left:50%;transform:translateX(-50%);background:rgba(18,6,12,.78);color:#f7efe8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 18px;max-width:min(92vw,620px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+#topInfo{top:12px;font-size:14px;line-height:1.4}
+#controls{bottom:18px;display:flex;gap:10px;align-items:center;pointer-events:auto}
+button{border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;background:#f3e2d2;color:#3f0e1f}
+button.secondary{background:#7f243f;color:#fff}
+@media (max-width:700px){#controls{width:calc(100vw - 24px);justify-content:center;flex-wrap:wrap}button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div id="topInfo" class="panel">
+    <div><strong>VR Έκθεση Κλασικών Αριστουργημάτων</strong></div>
+    <div>Κόκκινο βέλος EXIT για μετάβαση και σωστές λεζάντες με αναδίπλωση κειμένου.</div>
+  </div>
+  <div id="controls" class="panel">
+    <button id="enterVrBtn">ENTER VR</button>
+    <button id="roomABtn" class="secondary">Δωμάτιο Α</button>
+    <button id="roomBBtn" class="secondary">Δωμάτιο Β</button>
+  </div>
+</div>
+
+<a-scene renderer="antialias:true; colorManagement:true" vr-mode-ui="enabled:true" loading-screen="dotsColor:#ffffff; backgroundColor:#12060c" device-orientation-permission-ui="enabled:true">
+  <a-assets timeout="30000">
+    <img id="p1" crossorigin="anonymous" src="assets/p1.jpg">
+    <img id="p2" crossorigin="anonymous" src="assets/p2.jpg">
+    <img id="p3" crossorigin="anonymous" src="assets/p3.jpg">
+    <img id="p4" crossorigin="anonymous" src="assets/p4.jpg">
+    <img id="p5" crossorigin="anonymous" src="assets/p5.jpg">
+    <img id="p6" crossorigin="anonymous" src="assets/p6.jpg">
+    <img id="p7" crossorigin="anonymous" src="assets/p7.jpg">
+    <img id="p8" crossorigin="anonymous" src="assets/p8.jpg">
+    <img id="p9" crossorigin="anonymous" src="assets/p9.jpg">
+    <img id="p10" crossorigin="anonymous" src="assets/p10.jpg">
+    <img id="p11" crossorigin="anonymous" src="assets/p11.jpg">
+    <img id="p12" crossorigin="anonymous" src="assets/p12.jpg">
+    <img id="p13" crossorigin="anonymous" src="assets/p13.jpg">
+    <img id="p14" crossorigin="anonymous" src="assets/p14.jpg">
+    <img id="p15" crossorigin="anonymous" src="assets/p15.jpg">
+    <img id="p16" crossorigin="anonymous" src="assets/p16.jpg">
+    <img id="p17" crossorigin="anonymous" src="assets/p17.jpeg">
+    <img id="p18" crossorigin="anonymous" src="assets/p18.jpg">
+    <img id="p19" crossorigin="anonymous" src="assets/p19.jpg">
+    <img id="p20" crossorigin="anonymous" src="assets/p20.jpg">
+  </a-assets>
+
+  <a-entity id="rig" position="-14 1.6 0">
+    <a-camera wasd-controls-enabled="false" look-controls="pointerLockEnabled:false">
+      <a-cursor fuse="true" fuse-timeout="2000" raycaster="objects: .clickable"
+        geometry="primitive:ring; radiusInner:0.012; radiusOuter:0.02"
+        material="color:#fff; shader:flat; opacity:0.95" position="0 0 -1"></a-cursor>
+    </a-camera>
+  </a-entity>
+
+  <a-entity light="type:ambient; color:#ffe9d5; intensity:1.0"></a-entity>
+  <a-entity light="type:point; color:#fff2dc; intensity:0.95; distance:40" position="0 4.9 0"></a-entity>
+
+  <a-entity id="museum"></a-entity>
+  <a-entity id="paintings"></a-entity>
+  <a-entity id="hotspots"></a-entity>
+</a-scene>
+
+<script>
+const museum=document.getElementById('museum'),paintings=document.getElementById('paintings'),hotspots=document.getElementById('hotspots'),rig=document.getElementById('rig'),scene=document.querySelector('a-scene');
+document.getElementById('enterVrBtn').onclick=()=>scene.enterVR&&scene.enterVR();
+document.getElementById('roomABtn').onclick=()=>rig.setAttribute('position','-14 1.6 0');
+document.getElementById('roomBBtn').onclick=()=>rig.setAttribute('position','14 1.6 0');
+scene.addEventListener('click',e=>{const x=e.detail&&e.detail.intersectedEl;if(!x||!x.classList.contains('clickable'))return;const t=x.getAttribute('data-target');if(t)rig.setAttribute('position',t);});
+
+const frameColor='#6d4b2f',innerFrame='#a67b48',wallTop='#2a0010',wallBottom='#7b0f28',floorColor='#2d1a12',ceilColor='#ecd5b7';
+const roomA_x=-14,roomB_x=14,roomAWorks=[{"id": "p20", "title": "Λεονάρντο ντα Βίντσι, 1503–1519, Μόνα Λίζα", "wall": "front", "x": -5.4, "z": -7, "w": 1.586, "h": 2.4, "y": 2.65, "rot": "0 0 0", "camx": -5.4, "camz": -5.1}, {"id": "p16", "title": "Γιοχάνες Βερμέερ, 1665, Το Κορίτσι με το Μαργαριταρένιο Σκουλαρίκι", "wall": "front", "x": -2.3, "z": -7, "w": 1.7, "h": 1.991, "y": 2.446, "rot": "0 0 0", "camx": -2.3, "camz": -5.1}, {"id": "p3", "title": "Λεονάρντο ντα Βίντσι, 1500, Salvator Mundi", "wall": "front", "x": 0.6, "z": -7, "w": 1.63, "h": 2.4, "y": 2.65, "rot": "0 0 0", "camx": 0.6, "camz": -5.1}, {"id": "p4", "title": "Γκούσταβ Κλιμτ, 1907, Portrait of Adele Bloch-Bauer", "wall": "front", "x": 4.4, "z": -7, "w": 1.9, "h": 1.9, "y": 2.4, "rot": "0 0 0", "camx": 4.4, "camz": -5.1}, {"id": "p11", "title": "Σάντρο Μποτιτσέλι, 1485, Η Γέννηση της Αφροδίτης", "wall": "left", "x": -8, "z": -4.8, "w": 2.3, "h": 1.445, "y": 2.172, "rot": "0 90 0", "camx": -6.1, "camz": -4.8}, {"id": "p15", "title": "Μιχαήλ Άγγελος, 1512, Η Δημιουργία του Αδάμ", "wall": "left", "x": -8, "z": 0.2, "w": 2.5, "h": 1.134, "y": 2.017, "rot": "0 90 0", "camx": -6.1, "camz": 0.2}, {"id": "p8", "title": "Ραφαήλ, 1509–1511, Η Σχολή των Αθηνών", "wall": "right", "x": 8, "z": -4.6, "w": 2.35, "h": 1.823, "y": 2.361, "rot": "0 -90 0", "camx": 6.1, "camz": -4.6}, {"id": "p14", "title": "Λεονάρντο ντα Βίντσι, 1495–1498, Ο Μυστικός Δείπνος", "wall": "right", "x": 8, "z": 1.0, "w": 2.35, "h": 1.196, "y": 2.048, "rot": "0 -90 0", "camx": 6.1, "camz": 1.0}, {"id": "p17", "title": "Γκούσταβ Κλιμτ, 1907–1908, Το Φιλί", "wall": "back", "x": -4.5, "z": 7, "w": 2.1, "h": 2.1, "y": 2.5, "rot": "0 180 0", "camx": -4.5, "camz": 5.1}, {"id": "p13", "title": "Ντιέγκο Βελάσκεθ, 1656, Las Meninas", "wall": "back", "x": 4.5, "z": 7, "w": 1.781, "h": 2.05, "y": 2.475, "rot": "0 180 0", "camx": 4.5, "camz": 5.1}],roomBWorks=[{"id": "p1", "title": "Πολ Ρούμπενς, Η πτώση του Φαέθοντα 1604", "wall": "front", "x": -5.4, "z": -7, "w": 2.35, "h": 1.753, "y": 2.326, "rot": "0 0 0", "camx": -5.4, "camz": -5.1}, {"id": "p2", "title": "Φρανσίσκο Γκογια - Μάχα", "wall": "front", "x": -1.0, "z": -7, "w": 2.0, "h": 1.005, "y": 1.952, "rot": "0 0 0", "camx": -1.0, "camz": -5.1}, {"id": "p5", "title": "Εζέν Ντελακρουά, 1830, Ελευθερία που οδηγεί το Λαό", "wall": "front", "x": 4.3, "z": -7, "w": 2.4, "h": 1.92, "y": 2.41, "rot": "0 0 0", "camx": 4.3, "camz": -5.1}, {"id": "p12", "title": "Έντβαρντ Μουνκ, 1893, Η Κραυγή", "wall": "left", "x": -8, "z": -4.8, "w": 1.874, "h": 2.45, "y": 2.675, "rot": "0 90 0", "camx": -6.1, "camz": -4.8}, {"id": "p19", "title": "Βίνσεντ βαν Γκογκ, 1889, Έναστρη Νύχτα", "wall": "left", "x": -8, "z": 0.6, "w": 2.4, "h": 1.901, "y": 2.401, "rot": "0 90 0", "camx": -6.1, "camz": 0.6}, {"id": "p7", "title": "Κλοντ Μονέ, 1920–1926, Νούφαρα", "wall": "right", "x": 8, "z": -4.8, "w": 2.45, "h": 1.174, "y": 2.037, "rot": "0 -90 0", "camx": 6.1, "camz": -4.8}, {"id": "p6", "title": "Ζορζ Σερά, 1884–1886, Κυριακάτικο Απόγευμα στο Νησί της Γκραντ Ζατ", "wall": "right", "x": 8, "z": 0.3, "w": 2.1, "h": 1.385, "y": 2.143, "rot": "0 -90 0", "camx": 6.1, "camz": 0.3}, {"id": "p9", "title": "Σαλβαδόρ Νταλί, 1931, Η Εμμονή της Μνήμης", "wall": "back", "x": -4.6, "z": 7, "w": 2.0, "h": 1.458, "y": 2.179, "rot": "0 180 0", "camx": -4.6, "camz": 5.1}, {"id": "p10", "title": "Ρέμπραντ, 1642, Νυχτερινή Περίπολος", "wall": "back", "x": 0.0, "z": 7, "w": 2.25, "h": 1.83, "y": 2.365, "rot": "0 180 0", "camx": 0.0, "camz": 5.1}, {"id": "p18", "title": "Πάμπλο Πικάσο, 1937, Γκερνίκα", "wall": "back", "x": 4.8, "z": 7, "w": 2.85, "h": 1.456, "y": 2.178, "rot": "0 180 0", "camx": 4.8, "camz": 5.1}];
+
+function el(tag,attrs){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n;}
+function wall(x,y,z,rot,w,h,color){museum.appendChild(el('a-plane',{position:`${x} ${y} ${z}`,rotation:rot,width:String(w),height:String(h),color:color}));}
+function addRoom(cx,title){
+  wall(cx,1.2,-7.95,'0 0 0',16,3.6,wallBottom); wall(cx,4.0,-7.96,'0 0 0',16,2.0,wallTop);
+  wall(cx,1.2,7.95,'0 180 0',16,3.6,wallBottom); wall(cx,4.0,7.96,'0 180 0',16,2.0,wallTop);
+  wall(cx-8.0,1.2,0,'0 90 0',14,3.6,wallBottom); wall(cx-8.01,4.0,0,'0 90 0',14,2.0,wallTop);
+  wall(cx+8.0,1.2,0,'0 -90 0',14,3.6,wallBottom); wall(cx+8.01,4.0,0,'0 -90 0',14,2.0,wallTop);
+  museum.appendChild(el('a-plane',{position:`${cx} 0.01 0`,rotation:'-90 0 0',width:'16',height:'14',color:floorColor}));
+  museum.appendChild(el('a-plane',{position:`${cx} 6.0 0`,rotation:'90 0 0',width:'16',height:'14',color:ceilColor}));
+  museum.appendChild(el('a-text',{value:title,align:'center',color:'#f6eadb',width:'9',position:`${cx} 5.45 -7.4`}));
+}
+
+function makeLabelDataUrl(text, maxChars=24){
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (test.length > maxChars && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = Math.max(220, 90 + lines.length * 70);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#f2e2d2';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 40px Arial';
+  lines.forEach((ln, i) => {
+    ctx.fillText(ln, canvas.width/2, 50 + i*62);
+  });
+  return canvas.toDataURL('image/png');
+}
+
+function addExitHotspot(cx,target){
+  const arrow = el('a-triangle',{
+    class:'clickable',
+    position:`${cx-1.8} 0.05 5.2`,
+    rotation:'-90 0 0',
+    vertexA:'0 0.78 0',
+    vertexB:'-0.52 -0.30 0',
+    vertexC:'0.52 -0.30 0',
+    material:'color:#b5121b; opacity:0.98; shader:flat',
+    'data-target':target
+  });
+  hotspots.appendChild(arrow);
+  museum.appendChild(el('a-text',{
+    value:'EXIT',
+    position:`${cx-1.8} 0.16 5.95`,
+    rotation:'-90 0 0',
+    align:'center',
+    color:'#ffffff',
+    width:'3.2'
+  }));
+}
+
+function addLabelPlane(text, position, rotation, planeWidth){
+  const label = el('a-plane', {
+    position: position,
+    rotation: rotation,
+    width: String(planeWidth),
+    height: '0.8',
+    material: 'transparent: true; side: double; shader: flat'
+  });
+  label.setAttribute('src', makeLabelDataUrl(text, planeWidth > 4.5 ? 32 : 24));
+  paintings.appendChild(label);
+}
+
+function addPainting(work,cx){
+  const scaleFactor = 1.5;
+  work = {...work, w: work.w*scaleFactor, h: work.h*scaleFactor, y: 1.45 + (work.h*scaleFactor)/2};
+  const x=work.x+cx,z=work.z,depthOffset=work.wall==='front'?0.04:work.wall==='back'?-0.04:0,sideOffset=work.wall==='left'?0.04:work.wall==='right'?-0.04:0;
+  paintings.appendChild(el('a-box',{position:`${x+sideOffset} ${work.y} ${z+depthOffset}`,rotation:work.rot,width:String(work.w+0.16),height:String(work.h+0.16),depth:'0.08',color:frameColor}));
+  paintings.appendChild(el('a-box',{position:`${x+sideOffset*1.05} ${work.y} ${z+depthOffset*1.05}`,rotation:work.rot,width:String(work.w+0.05),height:String(work.h+0.05),depth:'0.045',color:innerFrame}));
+  const img = document.createElement('a-image');
+  img.setAttribute('src', '#'+work.id);
+  img.setAttribute('position', `${x+sideOffset*2.1} ${work.y} ${z+depthOffset*2.1}`);
+  img.setAttribute('rotation', work.rot);
+  img.setAttribute('width', String(work.w));
+  img.setAttribute('height', String(work.h));
+  img.setAttribute('crossorigin', 'anonymous');
+  paintings.appendChild(img);
+
+  let lp=`${x} ${work.y-work.h/2-0.42} ${z+depthOffset*3}`;
+  let lrot = work.rot;
+  if(work.wall==='back') lp=`${x} ${work.y-work.h/2-0.42} ${z-0.07}`;
+  if(work.wall==='left') lp=`${x+0.08} ${work.y-work.h/2-0.42} ${z}`;
+  if(work.wall==='right') lp=`${x-0.08} ${work.y-work.h/2-0.42} ${z}`;
+  addLabelPlane(work.title, lp, lrot, Math.max(3.8, work.w*2.8));
+
+  let lx=x,ly=work.y+work.h/2+0.55,lz=z+0.5;
+  if(work.wall==='back') lz=z-0.5;
+  if(work.wall==='left'){lx=x+0.5;lz=z;}
+  if(work.wall==='right'){lx=x-0.5;lz=z;}
+  paintings.appendChild(el('a-entity',{light:'type: spot; color: #ffe8c5; intensity: 1.5; angle: 32; penumbra: 0.45; decay: 1; distance: 12',position:`${lx} ${ly} ${lz}`,rotation:work.rot}));
+
+  let hx=x,hz=z;
+  if(work.wall==='front') hz=z+1.85;
+  if(work.wall==='back') hz=z-1.85;
+  if(work.wall==='left') hx=x+1.85;
+  if(work.wall==='right') hx=x-1.85;
+  hotspots.appendChild(el('a-ring',{class:'clickable',position:`${hx} 0.03 ${hz}`,rotation:'-90 0 0',radiusInner:'0.055',radiusOuter:'0.09',material:'color:#f3ddbe; opacity:0.95; shader:flat','data-target':`${work.camx+cx} 1.6 ${work.camz}`}));
+}
+
+addRoom(roomA_x,'Δωμάτιο Α — Κλασικά Αριστουργήματα');
+addRoom(roomB_x,'Δωμάτιο Β — Κλασικά Αριστουργήματα');
+addExitHotspot(roomA_x,'14 1.6 0');
+addExitHotspot(roomB_x,'-14 1.6 0');
+
+roomAWorks.forEach(w=>addPainting(w,roomA_x));
+roomBWorks.forEach(w=>addPainting(w,roomB_x));
+</script>
+</body>
+</html>
